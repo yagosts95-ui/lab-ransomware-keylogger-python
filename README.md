@@ -19,7 +19,7 @@ lab-ransomware-keylogger-python/
 │   ├── dados_confidenciais             ← Arquivo de texto simulado
 │   └── senhas.txt                      ← Arquivo de credenciais fictícias
 ├── ransomware.py                       ← Script de simulação do ransomware
-└── descriptografar.py                  ← Script para reversão da criptografia (em andamento)
+└── descriptografar.py                  ← Script para reversão da criptografia
 ```
 
 ---
@@ -81,7 +81,21 @@ python .\ransomware.py
 
 ### Caminho Inverso: Descriptografia (`descriptografar.py`)
 
-*Em execução — próximo passo do laboratório.*
+Para reverter o impacto da simulação, o script `descriptografar.py` carrega a mesma chave simétrica (`chave.key`) e aplica `f.decrypt(dados)` sobre os arquivos em `test_files/`, restaurando os bytes originais em modo binário (`"rb"` / `"wb"`).
+
+* **Dependência da chave:** Sem o arquivo exato `chave.key`, a descriptografia falha (`InvalidToken`) — reforçando por que backups isolados e imutáveis são indispensáveis em cenários reais.
+
+```powershell
+python .\descriptografar.py
+```
+
+`Arquivos descriptografados com sucesso!`
+
+![Código do script descriptografar.py](images/11-descriptografar-codigo.jpg)
+
+![Execução do descriptografar.py no terminal](images/09-execucao-descriptografar.jpg)
+
+![Arquivos de teste restaurados ao estado original](images/10-arquivos-restaurados.jpg)
 
 ---
 
