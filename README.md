@@ -19,7 +19,10 @@ lab-ransomware-keylogger-python/
 │   ├── dados_confidenciais             ← Arquivo de texto simulado
 │   └── senhas.txt                      ← Arquivo de credenciais fictícias
 ├── ransomware.py                       ← Script de simulação do ransomware
-└── descriptografar.py                  ← Script para reversão da criptografia
+├── descriptografar.py                  ← Script para reversão da criptografia
+└── KEYLOGGER/                          ← Scripts de simulação do keylogger
+    ├── keylogger.pyw                   ← Captura de teclas em arquivo local (modo furtivo)
+    └── keylogger_email.pyw             ← Captura com envio automático via SMTP
 ```
 
 ---
@@ -32,6 +35,8 @@ lab-ransomware-keylogger-python/
 | **Linguagem** | Python 3 (`.venv` isolado) | Execução dos scripts de simulação |
 | **Biblioteca** | `cryptography` (`Fernet`) | Criptografia simétrica AES-128 com HMAC |
 | **Biblioteca** | `os` | Varredura de diretórios e manipulação de caminhos |
+| **Biblioteca** | `pynput` | Monitoramento de eventos globais de teclado |
+| **Biblioteca** | `smtplib` / `email.mime` | Envio automatizado de relatórios via SMTP |
 | **Versionamento** | Git & GitHub | Controle de versão e portfólio |
 
 ---
@@ -99,21 +104,56 @@ python .\descriptografar.py
 
 ---
 
-## ⌨️ Cenário 2: Keylogger Simulado
+## ⌨️ Cenário 2: Keylogger Simulado (`KEYLOGGER/`)
 
-*Em desenvolvimento conforme avanço das aulas.*
+Neste cenário, foi simulada a captura de eventos de teclado em ambiente controlado, evoluindo de um registro local em arquivo `.txt` até a execução furtiva (`.pyw`) e o envio automatizado por e-mail via SMTP.
+
+### 1. Captura Local e Modo Furtivo (`keylogger.pyw`)
+
+* **Captura com `pynput`:** O listener intercepta teclas pressionadas (`on_press`), grava caracteres comuns em `log.txt` e trata teclas especiais (`space`, `enter`, `tab`, `backspace`, `esc`), ignorando modificadores como `shift`, `ctrl` e `alt`.
+* **Execução Furtiva (`.pyw`):** Ao renomear o script de `.py` para `.pyw`, o Windows executa o código via `pythonw.exe` em segundo plano, sem exibir janela de terminal.
+
+![Teste de digitação em ambiente controlado](images/12-keylogger-teste-digitacao.png)
+
+![Teclas capturadas registradas em log.txt](images/13-keylogger-log-capturado.jpg)
+
+![Renomeação para keylogger.pyw (modo furtivo)](images/14-keylogger-pyw-furtivo.jpg)
+
+### 2. Envio Automático por E-mail (`keylogger_email.pyw`)
+
+* **Agendamento com `Timer`:** A função `enviar_email()` é disparada periodicamente a cada 60 segundos usando `threading.Timer`, enviando o conteúdo acumulado na variável `log` via `smtplib.SMTP("smtp.gmail.com", 587)` com `starttls()` e limpando o buffer após o envio.
+* *(Nota de segurança: nenhuma credencial ou senha de aplicativo real foi incluída no repositório público.)*
+
+![Código do keylogger_email.pyw - Parte 1](images/15-keylogger-email-codigo-parte1.jpg)
+
+![Código do keylogger_email.pyw - Parte 2](images/16-keylogger-email-codigo-parte2.jpg)
+
+![Execução do keylogger_email.pyw](images/17-keylogger-email-execucao.jpg)
+
+![E-mails recebidos na caixa de entrada de teste](images/18-keylogger-email-caixa-entrada.jpg)
+
+![Conteúdo capturado recebido no e-mail de teste](images/19-keylogger-email-conteudo-capturado.jpg)
 
 ---
 
-## 🛡️ Medidas de Mitigação e Prevenção
+## 🛡️ Medidas de Prevenção, Mitigação e Defesa
 
-*Será documentada ao final dos experimentos, cobrindo antivírus/EDR, firewall, sandboxing, política de backups isolados e conscientização do usuário.*
+Compreender na prática como ameaças como **Ransomware** e **Keyloggers** são construídas e executadas evidencia que a segurança eficaz depende de uma abordagem em camadas (*Defense in Depth*), unindo controles técnicos, monitoramento contínuo e conscientização humana — tanto em ambientes corporativos quanto no uso pessoal.
+
+### 1. Controles Técnicos e Monitoramento Comportamental
+* **Integridade de Software e Atualizações:** Manter sistemas operacionais, firewalls e soluções antimalware rigorosamente atualizados fecha brechas conhecidas. Igualmente crítico é evitar softwares piratas ou *"crackeados"*, que frequentemente funcionam como vetores diretos de infecção e exigem a desativação das proteções nativas do sistema.
+* **Detecção Baseada em Comportamento (EDR):** Como antivírus tradicionais baseados apenas em assinaturas podem falhar diante de códigos recém-criados ou ofuscados, o monitoramento comportamental é indispensável. Padrões anômalos — como processos realizando leitura e escrita massiva em disco, elevação repentina de entropia (criptografia em lote de arquivos) ou chamadas de API para interceptação global de teclado (*hooks*) — funcionam como indicadores críticos para bloqueio automático.
+* **Contenção e Resiliência de Dados:** Manter backups isolados e imutáveis (seguindo a regra 3-2-1), aplicar o princípio do menor privilégio nas contas de usuário e utilizar Autenticação Multifator (MFA) garantem que, mesmo diante de uma falha pontual ou captura de credenciais, o impacto operacional seja contido.
+
+### 2. Fator Humano e Isolamento de Ambiente
+* **Conscientização contra Engenharia Social:** A maioria dos incidentes reais não começa com uma falha técnica complexa, mas com a exploração da confiança humana por meio de *phishing*, anexos maliciosos e links falsos. Treinamento contínuo e postura crítica diante de solicitações urgentes ou arquivos inesperados reduzem drasticamente a superfície de ataque.
+* **Uso de Máquinas Virtuais e Sandboxing:** Sempre que houver necessidade de analisar ou executar arquivos de origem duvidosa, a prática recomendada é utilizar ambientes isolados (máquinas virtuais sem compartilhamento de rede ou *sandboxes*). Dessa forma, qualquer comportamento malicioso fica confinado ao ambiente de teste, preservando os arquivos reais e a rede local.
 
 ---
 
-## 💡 Principais Aprendizados
+## 💡 Conclusão
 
-*Será preenchida ao final dos experimentos.*
+> **Conhecimento, conscientização e boas práticas constituem a linha de defesa mais eficaz contra malwares.** Entender a anatomia de um ataque — da varredura e entrega furtiva até a execução e exfiltração — permite antecipar vetores de risco e implementar defesas proativas antes que o incidente ocorra.
 
 ---
 
